@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0a0c1b">
+  <title>LANslide</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0c1b'/%3E%3Crect x='5' y='15' width='10' height='10' rx='2.5' fill='%233df0d0'/%3E%3Crect x='16' y='15' width='10' height='10' rx='2.5' fill='%23ff5d73'/%3E%3Crect x='16' y='4' width='10' height='10' rx='2.5' fill='%23ffc94d'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="backdrop" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="brand" aria-label="LANslide"><span class="brand-lan">LAN</span><span class="brand-slide">slide</span></div>
+    <div class="room-tag" id="room-tag" hidden></div>
+    <div class="spacer"></div>
+    <button class="ghost-btn" id="btn-stop" data-i18n="stopRound" hidden></button>
+    <button class="ghost-btn" id="btn-help" data-i18n="help"></button>
+    <button class="ghost-btn icon-btn" id="btn-sound" data-i18n-title="sound" aria-pressed="true">♪</button>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button data-lang="es">ES</button>
+      <button data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <!-- ───────── Login ───────── -->
+  <main class="screen screen-login" id="screen-login">
+    <h1 class="logo" id="logo" aria-label="LANslide"></h1>
+    <p class="tagline" data-i18n="tagline"></p>
+    <form class="login-card panel" id="login-form" autocomplete="off">
+      <label>
+        <span data-i18n="yourName"></span>
+        <input id="in-name" maxlength="16" data-i18n-ph="namePlaceholder" autofocus>
+      </label>
+      <label class="room-field">
+        <span data-i18n="room"></span>
+        <input id="in-room" maxlength="24" value="party" spellcheck="false">
+      </label>
+      <button class="btn btn-primary" type="submit" id="btn-join" data-i18n="play"></button>
+      <p class="form-error" id="login-error" role="alert"></p>
+    </form>
+  </main>
+
+  <!-- ───────── Lobby ───────── -->
+  <main class="screen screen-lobby" id="screen-lobby" hidden>
+    <section class="panel lobby-roster">
+      <h2 data-i18n="players"></h2>
+      <ol class="roster" id="roster"></ol>
+
+      <div class="host-tools" id="host-tools">
+        <div class="bot-adder">
+          <span class="label" data-i18n="botLevel"></span>
+          <div class="pills" id="bot-levels"></div>
+          <button class="btn btn-small" id="btn-add-bot" data-i18n="addBot"></button>
+        </div>
+        <div class="rules">
+          <span class="label" data-i18n="settings"></span>
+          <div class="rule">
+            <span data-i18n="startLevel"></span>
+            <div class="stepper"><button id="lvl-down" aria-label="-">−</button><b id="lvl-val">1</b><button id="lvl-up" aria-label="+">+</button></div>
+          </div>
+          <label class="rule"><span data-i18n="itemsOn"></span><input type="checkbox" id="set-items" class="switch"></label>
+          <label class="rule"><span data-i18n="garbageOn"></span><input type="checkbox" id="set-garbage" class="switch"></label>
+        </div>
+      </div>
+
+      <div class="start-row">
+        <button class="btn btn-primary btn-big" id="btn-start" data-i18n="start"></button>
+        <p class="waiting" id="waiting-host"></p>
+      </div>
+    </section>
+
+    <section class="lobby-side">
+      <div class="panel invite" id="invite" hidden>
+        <h2 data-i18n="invite"></h2>
+        <p class="hint" data-i18n="inviteHint"></p>
+        <div id="invite-urls"></div>
+      </div>
+      <div class="panel howto">
+        <h2 data-i18n="howToPlay"></h2>
+        <div class="howto-body" id="howto-lobby"></div>
+      </div>
+      <div class="log-slot" id="log-slot-lobby"></div>
+    </section>
+  </main>
+
+  <!-- ───────── Game ───────── -->
+  <main class="screen screen-game" id="screen-game" hidden>
+    <aside class="hud">
+      <div class="panel hud-box">
+        <h3 data-i18n="next"></h3>
+        <canvas id="next"></canvas>
+      </div>
+      <div class="panel hud-box stats">
+        <div><h3 data-i18n="level"></h3><b id="stat-level">1</b></div>
+        <div><h3 data-i18n="lines"></h3><b id="stat-lines">0</b></div>
+      </div>
+      <div class="panel legend" id="legend"></div>
+      <div class="effects" id="my-effects"></div>
+    </aside>
+
+    <section class="me">
+      <div class="me-head">
+        <span class="slot-badge" id="my-slot">1</span>
+        <span class="me-name" id="my-name"></span>
+        <span class="me-fx" id="my-fx"></span>
+        <span class="me-state" id="my-state"></span>
+      </div>
+      <div class="field-wrap" id="field-wrap">
+        <canvas id="field"></canvas>
+        <div class="banner" id="banner" hidden></div>
+        <div class="countdown" id="countdown" hidden></div>
+        <div class="stamp" id="stamp" hidden></div>
+      </div>
+      <div class="queue panel" id="queue">
+        <div class="queue-items" id="queue-items"></div>
+        <div class="queue-foot">
+          <div class="queue-hint" id="queue-hint"></div>
+          <div class="queue-actions">
+            <button class="btn btn-small" id="btn-on-me" data-i18n="onMe"></button>
+            <button class="btn btn-small btn-quiet" id="btn-discard" data-i18n="discard"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="rivals" id="rivals"></section>
+
+    <aside class="game-side">
+      <div class="log-slot" id="log-slot-game"></div>
+    </aside>
+
+    <div class="touchpad" id="touchpad">
+      <button data-act="left" aria-label="left">◀</button>
+      <button data-act="right" aria-label="right">▶</button>
+      <button data-act="cw" aria-label="rotate">⟳</button>
+      <button data-act="soft" aria-label="down">▼</button>
+      <button data-act="hard" aria-label="drop">⤓</button>
+    </div>
+  </main>
+
+  <!-- chat + event log, moved between the lobby and the game screen -->
+  <div class="panel log" id="log" hidden>
+    <ul class="log-list" id="log-list" aria-live="polite"></ul>
+    <form class="chat-form" id="chat-form" autocomplete="off">
+      <input id="chat-input" maxlength="200" data-i18n-ph="chatPlaceholder">
+    </form>
+  </div>
+
+  <!-- ───────── Overlays ───────── -->
+  <div class="modal" id="results" hidden>
+    <div class="panel modal-card results-card">
+      <h2 id="results-title"></h2>
+      <ol class="ranking" id="ranking"></ol>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="btn-again" data-i18n="again"></button>
+        <button class="btn" id="btn-lobby" data-i18n="backToLobby"></button>
+      </div>
+      <p class="waiting" id="results-waiting"></p>
+    </div>
+  </div>
+
+  <div class="modal" id="help" hidden>
+    <div class="panel modal-card help-card">
+      <h2 data-i18n="howToPlay"></h2>
+      <div class="howto-body" id="howto-modal"></div>
+      <div class="modal-actions"><button class="btn" id="btn-help-close" data-i18n="close"></button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="offline" hidden>
+    <div class="panel modal-card">
+      <h2 data-i18n="disconnected"></h2>
+      <div class="modal-actions"><button class="btn btn-primary" id="btn-reconnect" data-i18n="reconnect"></button></div>
+    </div>
+  </div>
+
+  <div id="fly-layer" aria-hidden="true"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
