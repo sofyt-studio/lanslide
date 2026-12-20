@@ -6,6 +6,8 @@ English, with bots at five levels for when your friends are late.
 
 **Play now: [lanslide.sofyt.mx](https://lanslide.sofyt.mx)** · made by [Sofyt](https://sofyt.mx)
 
+[![A six-player round of LANslide: your field in the middle under a Fog attack, five rivals on the right, your items below](docs/screenshot.jpg)](https://lanslide.sofyt.mx)
+
 ## Play on your own network
 
 One person runs the server (needs [Node.js](https://nodejs.org) 20+):
