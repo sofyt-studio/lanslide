@@ -2,6 +2,13 @@
   "name": "lanslide",
   "version": "0.1.0",
   "description": "LANslide — a block-stacking battle game for LAN parties, played in the browser.",
+  "homepage": "https://lanslide.sofyt.mx",
+  "author": "Sofyt (https://sofyt.mx)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SofytMX/lanslide.git"
+  },
   "type": "module",
   "private": true,
   "scripts": {

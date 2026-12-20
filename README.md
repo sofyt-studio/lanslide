@@ -6,7 +6,7 @@ fastidiar a tus rivales, bots de 5 niveles, español e inglés.
 *A block battle for LAN parties, in the browser. Up to 6 players per room, items to mess with your
 rivals, bots at 5 levels, Spanish and English.*
 
-**Juega ya / Play now: [lanslide.sofyt.mx](https://lanslide.sofyt.mx)**
+**Juega ya / Play now: [lanslide.sofyt.mx](https://lanslide.sofyt.mx)** · hecho por / made by [Sofyt](https://sofyt.mx)
 
 ## Jugar en tu red / Play on your own network
 
@@ -71,3 +71,10 @@ server/   servidor HTTP + WebSocket, salas, bots
 client/   la interfaz (sin build: HTML, CSS y módulos ES)
 test/     npm test
 ```
+
+## Licencia / License
+
+MIT — ver / see [LICENSE](LICENSE).
+
+Un proyecto de **[Sofyt](https://sofyt.mx)**, un estudio pequeño que publica lo que construye.
+*A project by [Sofyt](https://sofyt.mx), a small studio that ships what it builds.*
