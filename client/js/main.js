@@ -14,6 +14,23 @@ import { play, setSound, soundEnabled, unlockAudio } from './audio.js';
 // the root of a host or under a path such as /lanslide/.
 const BASE = new URL('.', location.href);
 
+// On a LAN everyone who opens the address should meet in the same room. On a public host that
+// would throw strangers together, so there each visitor starts in a room of their own and
+// brings friends in with the invite link.
+const IS_LOCAL = /^(localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+const URL_ROOM = new URLSearchParams(location.search).get('room');
+
+// A room name that is easy to say out loud: two syllables and two digits, like "moki-42".
+function freshRoom() {
+  const pick = (set) => set[Math.floor(Math.random() * set.length)];
+  const C = 'bdfgklmnprstvz';
+  const V = 'aeiou';
+  return `${pick(C)}${pick(V)}${pick(C)}${pick(V)}-${10 + Math.floor(Math.random() * 90)}`;
+}
+const startRoom = () => (IS_LOCAL ? DEFAULT_ROOM : freshRoom());
+// The shared LAN room needs no ?room= in its address; every other room does.
+const roomQuery = (room) => (IS_LOCAL && room === DEFAULT_ROOM ? '' : `?room=${encodeURIComponent(room)}`);
+
 const $ = (sel) => document.querySelector(sel);
 const el = (tag, cls, text) => {
   const node = document.createElement(tag);
@@ -393,14 +410,15 @@ async function loadInvite() {
       S.inviteUrls = [];
     }
   }
-  const local = /^(localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+  const local = IS_LOCAL;
   const here = BASE.href.replace(/\/$/, '');
   const urls = !local ? [here] : S.inviteUrls.length ? S.inviteUrls : [here];
   $('#invite .hint').textContent = t(local ? 'inviteHint' : 'inviteHintNet');
   const box = $('#invite-urls');
   box.replaceChildren();
   for (const base of urls) {
-    const url = S.roomName === DEFAULT_ROOM ? base : `${base}/?room=${encodeURIComponent(S.roomName)}`;
+    const query = roomQuery(S.roomName);
+    const url = query ? `${base}/${query}` : base;
     const row = el('div', 'invite-url');
     row.append(el('code', '', url.replace(/^https?:\/\//, '')));
     const copy = el('button', 'ghost-btn', t('copy'));
@@ -1306,11 +1324,16 @@ $('#login-form').addEventListener('submit', (e) => {
     return;
   }
   S.name = name;
-  S.roomName = cleanRoom($('#in-room').value);
+  const typed = $('#in-room').value.trim();
+  S.roomName = typed ? cleanRoom(typed) : startRoom();
+  $('#in-room').value = S.roomName;
+  // Keep the room in the address bar, so a reload or a copied address leads back here.
+  history.replaceState(null, '', roomQuery(S.roomName) || location.pathname);
   localStorage.setItem('lanslide.name', name);
   connect();
 });
 
+$('#room-hint').dataset.i18n = URL_ROOM ? 'roomHintInvited' : IS_LOCAL ? 'roomHintLan' : 'roomHintNew';
 initLang();
 applyStatic();
 syncLangButtons();
@@ -1320,6 +1343,5 @@ renderHowto($('#howto-modal'));
 renderQueue();
 startBackdrop($('#backdrop'));
 $('#in-name').value = localStorage.getItem('lanslide.name') ?? '';
-const urlRoom = new URLSearchParams(location.search).get('room');
-if (urlRoom) $('#in-room').value = cleanRoom(urlRoom);
+$('#in-room').value = URL_ROOM ? cleanRoom(URL_ROOM) : startRoom();
 requestAnimationFrame(frame);

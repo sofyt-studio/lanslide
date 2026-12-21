@@ -21,7 +21,9 @@ The server prints its LAN address, for example `http://192.168.1.20:7777`. Every
 that address in a browser on Windows, Mac, Linux or a phone. Nobody installs anything.
 
 - **Another port:** `PORT=8080 npm start`
-- **Several rooms:** add a room name to the address, as in `http://…:7777/?room=kitchen`
+- **Several rooms:** add a room name to the address, as in `http://…:7777/?room=kitchen`. On a
+  LAN everyone lands in the same room by default; on a public host each visitor gets a room of
+  their own and brings friends in with the invite link.
 - **Over the internet:** with the server running, `npm run tunnel` in another terminal (needs
   [cloudflared](https://github.com/cloudflare/cloudflared)). It prints a public
   `https://….trycloudflare.com` address to share. The address lasts while the command stays open
